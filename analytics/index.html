@@ -176,6 +176,8 @@ svg{display:block}
   .lp .tt{width:calc(100% - 110px)}
   .search{width:100%}
   .lbar .seg{overflow-x:auto;max-width:100%}
+  .lbar>.kpi{flex:1 1 100%}
+  .tbl th .pn{display:none}
   .seg button{white-space:nowrap}
   .tabs a{padding:7px 10px;font-size:12.5px}
 }
@@ -490,14 +492,14 @@ function viewUploads() {
   const shown = P.filter(pl => S.plat.has(pl));
   const listedPl = pl => { const a = (d.accounts || {})[pl]; return a && !(a.missing && /video/.test(a.missing)); };
   const byMonth = keys.length ? h('div', {class: 'card tblwrap'}, h('table', {class: 'tbl'},
-    h('thead', {}, h('tr', {}, h('th', {}, 'Month'), shown.map(pl => h('th', {class: 'n'}, h('span', {class: 'row', style: 'justify-content:flex-end;gap:6px'}, pi(pl), PN[pl]))), h('th', {class: 'n'}, 'Total'))),
+    h('thead', {}, h('tr', {}, h('th', {}, 'Month'), shown.map(pl => h('th', {class: 'n'}, h('span', {class: 'row', style: 'justify-content:flex-end;gap:6px'}, pi(pl), h('span', {class: 'pn'}, PN[pl])))), h('th', {class: 'n'}, 'Total'))),
     h('tbody', {}, keys.map(k => h('tr', {}, h('td', {}, new Date(k + '-15T12:00:00Z').toLocaleDateString('en-US', {month: 'long', year: 'numeric'})),
       shown.map(pl => h('td', {class: 'n' + (listedPl(pl) ? '' : ' muted')}, listedPl(pl) ? (months[k][pl] || 0) : '—')),
       h('td', {class: 'n'}, h('b', {}, shown.reduce((s, pl) => s + (months[k][pl] || 0), 0)))))))) : h('div', {class: 'panel empty'}, 'No public videos yet.');
   // what the autopilot / pipeline posted, video by video
   const flow = d.pipeline || [];
   const matrix = flow.length ? h('div', {class: 'card tblwrap'}, h('table', {class: 'tbl'},
-    h('thead', {}, h('tr', {}, h('th', {}, 'Video'), h('th', {}, 'Posted'), P.map(pl => h('th', {}, h('span', {class: 'row', style: 'gap:6px'}, pi(pl), PN[pl]))))),
+    h('thead', {}, h('tr', {}, h('th', {}, 'Video'), h('th', {}, 'Posted'), P.map(pl => h('th', {}, h('span', {class: 'row', style: 'gap:6px'}, pi(pl), h('span', {class: 'pn'}, PN[pl])))))),
     h('tbody', {}, flow.map(v => h('tr', {}, h('td', {class: 't', title: v.title}, v.title || v.slug), h('td', {style: 'white-space:nowrap'}, dayWord(v.time)),
       P.map(pl => { const r = (v.platforms || {})[pl]; return h('td', {}, !r ? h('span', {class: 'muted'}, '—')
         : r.status === 'public' ? (r.url ? h('a', {href: r.url, class: 'tag ok'}, ic('check'), 'Posted') : h('span', {class: 'tag ok'}, ic('check'), 'Posted'))
@@ -508,7 +510,7 @@ function viewUploads() {
   if (hid.tests) notes.push(`${hid.tests} test upload${hid.tests > 1 ? 's' : ''}`);
   return [h('div', {class: 'lbar'}, h('div', {class: 'kpi', style: 'padding:10px 16px'}, h('div', {class: 'l'}, ic('film'), 'Videos on all platforms'),
       h('div', {class: 'v'}, fmtN(total('posts')))), h('span', {class: 'grow'}), P.map(pl => h('button', {class: 'chip' + (S.plat.has(pl) ? '' : ' off'), title: (S.plat.has(pl) ? 'Hide ' : 'Show ') + PN[pl],
-      onclick: () => { S.plat.has(pl) ? S.plat.delete(pl) : S.plat.add(pl); if (!S.plat.size) S.plat.add(pl); render(); }}, pi(pl)))),
+      'aria-pressed': S.plat.has(pl) ? 'true' : 'false', onclick: () => { S.plat.has(pl) ? S.plat.delete(pl) : S.plat.add(pl); if (!S.plat.size) S.plat.add(pl); render(); }}, pi(pl)))),
     tiles, h('div', {class: 'h2'}, 'By month', h('span', {class: 'sub'}, 'public videos, by the day they went up')), byMonth,
     h('div', {class: 'h2'}, 'Posted by the autopilot', h('span', {class: 'sub'}, 'each video and where it went')), matrix,
     notes.length ? h('div', {class: 'sub', style: 'margin-top:10px'}, 'Not shown here: ' + notes.join(' and ') + '.') : null];
